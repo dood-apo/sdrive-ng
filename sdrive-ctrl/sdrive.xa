@@ -2836,35 +2836,31 @@ rc14
 rc15
 	jmp rc13
 rc16
+;mount by index like Return; $EC with m<>0 mounts into a temp vDisk on fw <= 1.4
+	jsr cfFindEntry	;index -> cfidx
+	bcs rc18	;not found
 	ldy #11
-rc17
-	lda (ns),y
-	sta siobuffer,y
-	dey
-	bpl rc17
-;nastavi
-	lda #$EC	;$EC = Find filename 8.3. Search pattern has 11 chars, zero characters are ignored.
-	jsr Set300UniCommandA
-	ldx #$0f	;$0f => change current dir
-	lda #12
-	ldy siobuffer+11	;bud '/' za adresarem nebo $9b za souborem
-	bpl rc17b	;<128 => '/' => skok
-	ldx driveidx	;1-4 => set file to D1-D4
-	lda #11
+	lda (ns),y	;bud '/' za adresarem nebo $9b za souborem
+	bmi rc17a
+	lda #$FF	;$FF => change current dir
+	ldx #12
+	bne rc17b ;!
+rc17a
+	lda driveidx	;1-4 => set file to D1-D4
+	ora #$F0
+	ldx #11
 rc17b
-	stx $30a	;aux1 ; n=$00..$04 for vD0..vD4 or n=$0f  for change of current directory (same as commands $F0..$F4 or $FF)
-	pha	;PHA1
-	inc $30b	;=1 aux2 ; m!=0 => Set file or directory to vDn
-	lda #$80
-	sta $303	;posila data
-	lda #11
-	sta $308	;len db
-	jsr SIOV
-	;Y status kontroluje o kousicek dal
-;
-	pla ;PLA1	;A=12 (pro adresar) nebo 11 (pro soubor)
+	stx cfstep
+	jsr Set300UniCommandA
+	lda cfidx
+	sta $30a
+	lda cfidx+1
+	sta $30b
+	jsr Set1to303jsrSIOV
+	lda cfstep	;A=12 (pro adresar) nebo 11 (pro soubor)
 	cpy #0
 	bpl rc19	;Ok => skok
+rc18
 	;neproslo nastaveni cesty nebo souboru
 	lda driveidx	;1-4
 	ora #$10	;'1'-'4' znak
@@ -2892,6 +2888,46 @@ rc20
 	ldy #msgid_configread
 	jmp clearbottompanelandShowMessageIdY ;jr!
 	;rts
+;
+;find 11-char name at (ns) in current dir; C=0 found (index in cfidx), C=1 not found/error
+cfFindEntry
+	ldy #10
+cff1
+	lda (ns),y
+	sta siobuffer,y
+	dey
+	bpl cff1
+	lda #$ec	;$EC n m	m=0 => only set search pattern
+	jsr Set300UniCommandA
+	lda #$80
+	sta $303	;posila data
+	lda #11
+	sta $308	;len db
+	jsr SIOV
+	cpy #0
+	bmi cff9
+	lda #$ed	;$ED xl xh	Find from index 0, get 8.3+attribute+fileindex (11+1+2) (<14)
+	jsr Set300UniCommandA
+	lda #14
+	sta $308	;len db
+	lda #0
+	sta siobuffer+0
+	jsr SIOV
+	cpy #0
+	bmi cff9
+	lda siobuffer+0
+	beq cff9	;not found
+	lda siobuffer+12
+	sta cfidx
+	lda siobuffer+13
+	sta cfidx+1
+	clc
+	rts
+cff9
+	sec
+	rts
+cfidx	.word 0
+cfstep	.byte 0
 ;
 ;
 wc01
