@@ -1029,7 +1029,7 @@ kee9
 	cmp #39+64+128	;Shift+Control+'INV'
 	beq kee9b
 	cmp #39+64	;Shift+'INV'
-	beq kee9a
+	beq kee9b
 	cmp #39		;'INV'
 	bne kee10
 kee9a
