@@ -1801,6 +1801,7 @@ getk1a
 getk1b
 	lda 53279	;start,sel,opt
 	and #7		;MUSI BYT!!! kvuli keyclicku ;-o
+	ora #4		;ignore OPTION, it is held at reset to disable BASIC
 	cmp #6		;start?
 	beq getk_consolestart
 	tay
@@ -1839,6 +1840,7 @@ getk2
 	beq getk2	;ano
 	lda 53279	;nejaka konzolova stale drzena?
 	and #7		;musi byt kvuli keyclicku! ;-o
+	ora #4		;ignore OPTION
 	cmp #7
 	bne getk2	;ano
 	lda 632		;$d300
@@ -1868,6 +1870,7 @@ getks1
 getks2
 	lda 53279
 	and #7	;musi byt
+	ora #4	;ignore OPTION
 	cmp #6  ;porad drzi start?
 	beq getks1 ;ano=>skok
 	;pustil
