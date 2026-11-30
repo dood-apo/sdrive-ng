@@ -8,7 +8,7 @@
 	.byte"|",$91,13,$94,0,"set",0,"file",0,"to",0,"drive":.dsb 11:.byte 49+128,0,"quit|"	;'1-4' , 'Q'
 	.byte"|","2%4",0,"set",0,"directory",0,"or",0,"file",0,"to",0,"drive",0,0,0,0,"|"	;'RET'
 	.byte"|","4!",34,0,"left",15,"right",0,"area":.dsb 11:.byte 72,0,"reboot|"		;'TAB' , 'INV'
-	.byte"|","$%,",0,"unset",0,"file":.dsb 11:.byte $DC,$BE,72,0,"coldstart|"		;'DEL',  !^INV
+	.byte"|","$%,",0,"unset",0,"file":.dsb 12:.byte $DC,72,0,"coldstart|"		;'DEL',  !INV
 	.byte"|",$DB,0,"directory",0,"up":.dsb 10:.byte $9C,0,"first",0,"in",0,"dir|"		;'ESC' , '<'
 	.byte"|",$8F,0,"set",0,"root",0,"directory",0,0,0,0,0,$9E,0,"last",0,"in",0,"dir|"	;'/'   , '>'
 	.byte"|","!",0,"select",0,"file",0,"from",0,"device":.dsb 13:.byte"|"		;'A'
